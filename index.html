@@ -1,1 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HELACORE OS: The Living Architecture - Digital Book</title>
+    <!-- Google Fonts for Book Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Merriweather:ital,wght@0,300;0,700;1,300&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           CSS VARIABLES: THE BIO-DIGITAL PALETTE
+           ========================================= */
+        :root {
+            --bg-void: #050509;
+            --bg-page: #0a0b10;
+            --bg-card: #11121a;
+            --bg-code: #1a1b26;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-cyan: #00f0ff;
+            --accent-purple: #a855f7;
+            --accent-pink: #f43f5e;
+            --accent-green: #10b981;
+            --accent-amber: #f59e0b;
+            --border-color: rgba(255, 255, 255, 0.05);
+            --glow-cyan: 0 0 20px rgba(0, 240, 255, 0.3);
+            --glow-purple: 0 0 20px rgba(168, 85, 247, 0.3);
+            --font-body: 'Merriweather', serif;
+            --font-heading: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --sidebar-width: 320px;
+            --page-padding: 60px;
+        }
 
+        /* =========================================
+           RESET & BASE STYLES
+           ========================================= */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent-cyan) var(--bg-void);
+        }
+
+        body {
+            background-color: var(--bg-void);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            line-height: 1.8;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-void); }
+        ::-webkit-scrollbar-thumb { background: var(--accent-cyan); border-radius: 4px; }
+
+        /* =========================================
+           LAYOUT: SIDEBAR & MAIN CONTENT
+           ========================================= */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: rgba(10, 11, 16, 0.95);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--border-color);
+            padding: 40px 20px;
+            overflow-y: auto;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-logo {
+            font-family: var(--font-heading);
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: var(--accent-cyan);
+            margin-bottom: 40px;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-logo::before {
+            content: '';
+            display: block;
+            width: 12px;
+            height: 12px;
+            background: var(--accent-cyan);
+            border-radius: 50%;
+            box-shadow: var(--glow-cyan);
+            animation: pulse 2s infinite;
+        }
+
+        .toc-list {
+            list-style: none;
+        }
+
+        .toc-item {
+            margin-bottom: 8px;
+        }
+
+        .toc-link {
+            display: block;
+            padding: 10px 15px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-family: var(--font-heading);
+            font-size: 0.85rem;
+            font-weight: 400;
+            border-left: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .toc-link:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.03);
+            border-left-color: var(--accent-purple);
+        }
+
+        .toc-link.active {
+            color: var(--accent-cyan);
+            border-left-color: var(--accent-cyan);
+            background: rgba(0, 240, 255, 0.05);
+        }
+
+        .toc-chapter-title {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            padding: 20px 15px 5px;
+            font-weight: 600;
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            max-width: 900px;
+            margin-right: auto;
+            padding: 0 var(--page-padding) 100px var(--page-padding);
+        }
+
+        /* =========================================
+           BOOK PAGES & CHAPTERS
+           ========================================= */
+        .book-page {
+            min-height: 100vh;
+            padding-top: 80px;
+            padding-bottom: 80px;
+            border-bottom: 1px solid var(--border-color);
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .book-page.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .chapter-label {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--accent-purple);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .chapter-title {
+            font-family: var(--font-heading);
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, #fff 0%, var(--text-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .drop-cap::first-letter {
+            float: left;
+            font-family: var(--font-heading);
+            font-size: 4.5rem;
+            line-height: 0.8;
+            padding-right: 15px;
+            padding-top: 5px;
+            color: var(--accent-cyan);
+            font-weight: 800;
+        }
+
+        p {
+            margin-bottom: 25px;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .highlight {
+            color: var(--accent-cyan);
+            font-weight: bold;
+            -webkit-text-fill-color: var(--accent-cyan);
+        }
+
+        .highlight-purple {
+            color: var(--accent-purple);
+            font-weight: bold;
+            -webkit-text-fill-color: var(--accent-purple);
+        }
+
+        /* =========================================
+           COVER PAGE STYLES
+           ========================================= */
+        .cover-page {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cover-bg-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.4;
+        }
+
+        .cover-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .cover-title {
+            font-family: var(--font-heading);
+            font-size: 5rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: -2px;
+        }
+
+        .cover-title span {
+            display: block;
+            color: var(--accent-cyan);
+            text-shadow: 0 0 40px rgba(0, 240, 255, 0.5);
+        }
+
+        .cover-subtitle {
+            font-family: var(--font-heading);
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 40px;
+        }
+
+        .cover-version {
+            font-family: var(--font-mono);
+            color: var(--accent-purple);
+            border: 1px solid var(--accent-purple);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            display: inline-block;
+        }
+
+        .typewriter-cursor {
+            display: inline-block;
+            width: 3px;
+            height: 1.2rem;
+            background: var(--accent-cyan);
+            margin-left: 5px;
+            animation: blink 1s step-end infinite;
+            vertical-align: text-bottom;
+        }
+
+        /* =========================================
+           DIAGRAM & VISUAL ELEMENTS
+           ========================================= */
+        .diagram-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 30px;
+            margin: 40px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .diagram-container::before {
+            content: 'SYSTEM SCHEMATIC';
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+        }
+
+        .system-map {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .map-node {
+            background: var(--bg-void);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .map-node:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: var(--glow-cyan);
+            transform: translateY(-5px);
+        }
+
+        .map-node-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .map-node-title {
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .map-node-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-family: var(--font-heading);
+        }
+
+        .pulse-line {
+            height: 2px;
+            background: var(--bg-void);
+            margin: 40px 0;
+            position: relative;
+            overflow: hidden;
+            border-radius: 2px;
+        }
+
+        .pulse-line::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+            animation: scanline 3s infinite linear;
+        }
+
+        /* =========================================
+           CODE BLOCKS
+           ========================================= */
+        .code-block {
+            background: var(--bg-code);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin: 30px 0;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .code-header {
+            background: rgba(255,255,255,0.03);
+            padding: 10px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .code-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .code-dots span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .code-dots span:nth-child(1) { background: #ff5f56; }
+        .code-dots span:nth-child(2) { background: #ffbd2e; }
+        .code-dots span:nth-child(3) { background: #27c93f; }
+
+        .code-filename {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .code-body {
+            padding: 20px;
+            overflow-x: auto;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            line-height: 1.6;
+            color: #a9b1d6;
+        }
+
+        .code-keyword { color: #bb9af7; }
+        .code-function { color: #7aa2f7; }
+        .code-string { color: #9ece6a; }
+        .code-comment { color: #565f89; font-style: italic; }
+        .code-variable { color: #c0caf5; }
+        .code-type { color: #ff9e64; }
+
+        /* =========================================
+           BIO-COMPONENT CARDS
+           ========================================= */
+        .bio-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .bio-card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bio-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent-cyan);
+            opacity: 0.5;
+            transition: opacity 0.3s;
+        }
+
+        .bio-card:hover::after { opacity: 1; }
+
+        .bio-card h4 {
+            font-family: var(--font-heading);
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .bio-card p {
+            font-size: 0.9rem;
+            margin-bottom: 0;
+            color: var(--text-muted);
+        }
+
+        .bio-card .tech-tag {
+            display: inline-block;
+            margin-top: 15px;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            background: rgba(0, 240, 255, 0.1);
+            color: var(--accent-cyan);
+            border-radius: 4px;
+            margin-right: 5px;
+        }
+
+        /* =========================================
+           ANIMATIONS
+           ========================================= */
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(0, 240, 255, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(0, 240, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 240, 255, 0); }
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        @keyframes scanline {
+            0% { left: -50%; }
+            100% { left: 100%; }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* =========================================
+           INTERACTIVE CANVAS STYLES
+           ========================================= */
+        .neural-canvas-container {
+            width: 100%;
+            height: 400px;
+            background: var(--bg-void);
+            border-radius: 8px;
+            position: relative;
+            margin: 20px 0;
+        }
+        
+        .neural-canvas-container canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* =========================================
+           MOBILE RESPONSIVE
+           ========================================= */
+        @media (max-width: 900px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 0 20px 60px 20px;
+            }
+            .cover-title {
+                font-size: 3rem;
+            }
+            .chapter-title {
+                font-size: 2.5rem;
+            }
+            .bio-grid {
+                grid-template-columns: 1fr;
+            }
+            .mobile-toggle {
+                display: block !important;
+            }
+        }
+
+        .mobile-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 200;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Print Styles for actual book generation */
+        @media print {
+            .sidebar, .mobile-toggle, .cover-bg-canvas, .neural-canvas-container { display: none; }
+            .main-content { margin: 0; padding: 0; max-width: 100%; }
+            .book-page { page-break-after: always; opacity: 1; transform: none; }
+            body { background: #fff; color: #000; }
+            .chapter-title { -webkit-text-fill-color: #000; }
+            p { color: #333; }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="mobile-toggle" id="mobileToggle">☰</button>
+
+    <div class="app-container">
+        <!-- ==========================================
+             SIDEBAR: TABLE OF CONTENTS
+             ========================================== -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-logo">HELACORE OS</div>
+            <ul class="toc-list">
+                <li class="toc-chapter-title">Genesis</li>
+                <li class="toc-item"><a href="#cover" class="toc-link active">Title & Vision</a></li>
+                
+                <li class="toc-chapter-title">Book I: Anatomy</li>
+                <li class="toc-item"><a href="#ch1" class="toc-link">The Nervous System</a></li>
+                <li class="toc-item"><a href="#ch2" class="toc-link">Signal Transmission</a></li>
+                <li class="toc-item"><a href="#ch3" class="toc-link">The Memory Triad</a></li>
+                
+                <li class="toc-chapter-title">Book II: The Brain</li>
+                <li class="toc-item"><a href="#ch4" class="toc-link">KEE™ Orchestration</a></li>
+                <li class="toc-item"><a href="#ch5" class="toc-link">Cognitive Engines</a></li>
+                <li class="toc-item"><a href="#ch6" class="toc-link">The Sleep Cycle</a></li>
+
+                <li class="toc-chapter-title">Book III: Sustenance</li>
+                <li class="toc-item"><a href="#ch7" class="toc-link">Immune System</a></li>
+                <li class="toc-item"><a href="#ch8" class="toc-link">Cell Division (MVP)</a></li>
+            </ul>
+        </nav>
+
+        <!-- ==========================================
+             MAIN BOOK CONTENT
+             ========================================== -->
+        <main class="main-content">
+            
+            <!-- COVER PAGE -->
+            <section class="book-page cover-page visible" id="cover">
+                <canvas class="cover-bg-canvas" id="neuralBg"></canvas>
+                <div class="cover-content">
+                    <div class="cover-version">VERSION 1.0 BLUEPRINT</div>
+                    <br><br>
+                    <h1 class="cover-title">
+                        HELACORE
+                        <span>OS</span>
+                    </h1>
+                    <div class="cover-subtitle" id="typewriter-container">
+                        <!-- JS Typewriter injects here -->
+                        <span class="typewriter-cursor"></span>
+                    </div>
+                    <p style="max-width: 600px; margin: 0 auto; color: var(--text-muted); font-style: italic;">
+                        A comprehensive architectural mapping of a digital organism, 
+                        designed to reason, respond, and evolve like the human body.
+                    </p>
+                </div>
+            </section>
+
+            <!-- CHAPTER 1: THE NERVOUS SYSTEM -->
+            <section class="book-page" id="ch1">
+                <span class="chapter-label">Chapter 01 — Book I: Anatomy</span>
+                <h2 class="chapter-title">The Central Nervous System</h2>
+                
+                <p class="drop-cap">
+                    In the human body, sensory neurons fire electrical impulses to the brain at speeds 
+                    exceeding 120 meters per second. These signals—touch, sight, sound—are raw, unformatted 
+                    data. The brain does not see "light"; it sees a structured matrix of electrical spikes. 
+                    <span class="highlight">Helacore OS processes reality in the exact same manner.</span>
+                </p>
+
+                <p>
+                    We do not treat user inputs as simple HTTP requests. They are sensory stimuli. 
+                    When an SME owner enters a new inventory count, or when an external API delivers 
+                    a sudden weather alert, these are not database writes—they are action potentials 
+                    traveling down the axonal network of the system.
+                </p>
+
+                <div class="pulse-line"></div>
+
+                <h3 style="font-family: var(--font-heading); color: var(--text-primary); margin-bottom: 20px;">The Spinal Cord: API Gateway (Kong)</h3>
+                <p>
+                    Before signals reach the conscious brain, they pass through the spinal cord, 
+                    which handles basic reflex arcs. In Helacore, the <span class="highlight-purple">Kong API Gateway</span> 
+                    acts as the spinal cord. It performs autonomic functions: OAuth 2.0 authentication 
+                    (identifying the organism's own cells vs foreign pathogens), rate limiting 
+                    (preventing sensory overload), and basic routing.
+                </p>
+
+                <div class="diagram-container">
+                    <div class="system-map">
+                        <div class="map-node" style="animation: float 4s ease-in-out infinite;">
+                            <span class="map-node-icon">🧬</span>
+                            <div class="map-node-title">Sensory Input</div>
+                            <div class="map-node-desc">Web/Mobile Apps</div>
+                        </div>
+                        <div class="map-node" style="animation: float 4s ease-in-out infinite 0.5s;">
+                            <span class="map-node-icon">🦴</span>
+                            <div class="map-node-title">Spinal Cord</div>
+                            <div class="map-node-desc">Kong Gateway</div>
+                        </div>
+                        <div class="map-node" style="animation: float 4s ease-in-out infinite 1s;">
+                            <span class="map-node-icon">⚡</span>
+                            <div class="map-node-title">Synaptic Net</div>
+                            <div class="map-node-desc">Apache Kafka</div>
+                        </div>
+                        <div class="map-node" style="animation: float 4s ease-in-out infinite 1.5s;">
+                            <span class="map-node-icon">🧠</span>
+                            <div class="map-node-title">Cortex</div>
+                            <div class="map-node-desc">Go/Node Services</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CHAPTER 2: SIGNAL TRANSMISSION -->
+            <section class="book-page" id="ch2">
+                <span class="chapter-label">Chapter 02 — Book I: Anatomy</span>
+                <h2 class="chapter-title">Signal Transmission & Synaptic Firing</h2>
+                
+                <p class="drop-cap">
+                    If the Gateway is the spinal cord, <span class="highlight">Apache Kafka</span> is the 
+                    central nervous system's axonal network. Traditional architectures use direct 
+                    API calls (synchronous processing), which is akin to a single neural pathway 
+                    handling all thought. If that pathway jams, the organism suffers cognitive paralysis.
+                </p>
+
+                <p>
+                    Kafka decouples the sensory receptors from the brain. When a signal is fired, 
+                    it is published to a "topic" (a synaptic channel). The brain microservices 
+                    subscribe to these topics. If the brain is busy thinking (high CPU), the signals 
+                    wait safely in the Kafka queue. No data is lost. The organism remains responsive 
+                    even under extreme sensory overload (DDoS or massive data ingestion).
+                </p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <div class="code-dots"><span></span><span></span><span></span></div>
+                        <div class="code-filename">nervous_system.go</div>
+                    </div>
+                    <pre class="code-body"><span class="code-keyword">package</span> <span class="code-variable">main</span>
+
+<span class="code-comment">// The Synaptic Transmitter: Firing signals into Kafka</span>
+<span class="code-keyword">func</span> <span class="code-function">fireActionPotential</span>(signal <span class="code-type">Stimulus</span>) <span class="code-type">error</span> {
+    <span class="code-comment">// Serialize the biological signal to digital JSON</span>
+    signalBytes, _ := json.<span class="code-function">Marshal</span>(signal)
+    
+    <span class="code-comment">// Transmit down the axon (Kafka Topic)</span>
+    err := KafkaWriter.<span class="code-function">WriteMessages</span>(context.<span class="code-function">Background</span>(), kafka.<span class="code-type">Message</span>{
+        <span class="code-variable">Topic</span>: <span class="code-string">"nervous.system.raw.signals"</span>,
+        <span class="code-variable">Value</span>: signalBytes,
+    })
+    
+    <span class="code-keyword">if</span> err != <span class="code-keyword">nil</span> {
+        <span class="code-keyword">return</span> fmt.<span class="code-function">Errorf</span>(<span class="code-string">"Synaptic failure: %v"</span>, err)
+    }
+    <span class="code-keyword">return</span> <span class="code-keyword">nil</span>
+}</pre>
+                </div>
+
+                <div class="neural-canvas-container">
+                    <canvas id="neuralNetViz"></canvas>
+                </div>
+                <p style="text-align: center; font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); margin-top: 10px;">
+                    [ INTERACTIVE DIAGRAM: Hover to stimulate the neural network ]
+                </p>
+            </section>
+
+            <!-- CHAPTER 3: THE MEMORY TRIAD -->
+            <section class="book-page" id="ch3">
+                <span class="chapter-label">Chapter 03 — Book I: Anatomy</span>
+                <h2 class="chapter-title">The Triad of Memory</h2>
+                
+                <p class="drop-cap">
+                    To behave like a human, Helacore cannot rely on a single database. The human 
+                    brain utilizes three distinct memory systems, each optimized for a different 
+                    type of survival mechanism. We have mapped these exactly to our multi-model database strategy.
+                </p>
+
+                <div class="bio-grid">
+                    <div class="bio-card">
+                        <h4>1. Working Memory</h4>
+                        <p>The Prefrontal Cortex holds immediate context. In Helacore, this is <strong>Redis</strong>. It remembers the current user session, recent search context, and reflex data. It operates in milliseconds.</p>
+                        <span class="tech-tag">Redis</span>
+                        <span class="tech-tag">In-Memory</span>
+                        <span class="tech-tag">Sub-ms Latency</span>
+                    </div>
+                    <div class="bio-card" style="--accent-cyan: var(--accent-purple);">
+                        <h4>2. Explicit Memory</h4>
+                        <p>The Hippocampus stores exact facts. "Invoice #102 was paid on Tuesday." This is <strong>PostgreSQL & TimescaleDB</strong>. It is structured, permanent, and heavily protected by ACID compliance.</p>
+                        <span class="tech-tag">PostgreSQL</span>
+                        <span class="tech-tag">TimescaleDB</span>
+                        <span class="tech-tag">ACID</span>
+                    </div>
+                    <div class="bio-card" style="--accent-cyan: var(--accent-green);">
+                        <h4>3. Semantic Memory</h4>
+                        <p>The Temporal Lobes store concepts and associations. "Solar panels are related to electricity." This is <strong>Weaviate (Vector DB)</strong>. It allows the system to understand meaning, not just keywords.</p>
+                        <span class="tech-tag">Weaviate</span>
+                        <span class="tech-tag">Vector Embeddings</span>
+                        <span class="tech-tag">Semantic Search</span>
+                    </div>
+                    <div class="bio-card" style="--accent-cyan: var(--accent-amber);">
+                        <h4>4. Episodic Memory</h4>
+                        <p>Remembering sequences of events and relationships. "Because A happened, B occurred." This is <strong>Neo4j</strong>. It maps the complex transitive relationships that make up true business intelligence.</p>
+                        <span class="tech-tag">Neo4j</span>
+                        <span class="tech-tag">Graph Database</span>
+                        <span class="tech-tag">Cypher Query</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CHAPTER 4: KEE ORCHESTRATION -->
+            <section class="book-page" id="ch4">
+                <span class="chapter-label">Chapter 04 — Book II: The Brain</span>
+                <h2 class="chapter-title">The KEE™ Orchestration Layer</h2>
+                
+                <p class="drop-cap">
+                    At the center of the Helacore organism lies the <span class="highlight">Helacore KEE™ 
+                    (Knowledge Evolution Engine)</span>. This is not a monolithic Large Language Model. 
+                    LLMs are parrots; they repeat patterns. KEE™ is a brain; it reasons.
+                </p>
+
+                <p>
+                    The KEE™ Orchestration Layer is built in Python using FastAPI, communicating 
+                    via gRPC and Kafka. It receives a query from the spinal cord and routes it 
+                    through a pipeline of specialized cognitive modules, much like the prefrontal 
+                    cortex delegates tasks to the motor cortex, visual cortex, or language centers.
+                </p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <div class="code-dots"><span></span><span></span><span></span></div>
+                        <div class="code-filename">kee_brain/orchestrator.py</div>
+                    </div>
+                    <pre class="code-body"><span class="code-keyword">from</span> <span class="code-variable">fastapi</span> <span class="code-keyword">import</span> <span class="code-type">FastAPI</span>
+
+<span class="code-variable">app</span> = <span class="code-function">FastAPI</span>(title=<span class="code-string">"Helacore KEE™ Cognitive Core"</span>)
+
+<span class="code-keyword">@app.post</span>(<span class="code-string">"/cognitive/process_signal"</span>)
+<span class="code-keyword">async def</span> <span class="code-function">process_signal</span>(signal: <span class="code-type">IncomingSignal</span>):
+    <span class="code-comment"># 1. Engage Anterior Cingulate Cortex (Curiosity)</span>
+    gaps = <span class="code-keyword">await</span> CuriosityEngine.<span class="code-function">analyze</span>(signal)
+    
+    <span class="code-comment"># 2. Engage Hippocampus (Multi-Layer Retrieval)</span>
+    context = <span class="code-keyword">await</span> MemoryTriad.<span class="code-function">retrieve</span>(gaps.missing_entities)
+    
+    <span class="code-comment"># 3. Engage Dorsolateral Prefrontal Cortex (Truth)</span>
+    truth = <span class="code-keyword">await</span> TruthEngine.<span class="code-function">verify</span>(context)
+    
+    <span class="code-comment"># 4. Formulate response and trigger Graph Evolution</span>
+    <span class="code-keyword">return</span> {<span class="code-string">"status"</span>: <span class="code-string">"reasoned_response"</span>, <span class="code-string">"data"</span>: truth}</pre>
+                </div>
+            </section>
+
+            <!-- CHAPTER 5: COGNITIVE ENGINES -->
+            <section class="book-page" id="ch5">
+                <span class="chapter-label">Chapter 05 — Book II: The Brain</span>
+                <h2 class="chapter-title">The Seven Cognitive Engines</h2>
+                
+                <p class="drop-cap">
+                    True intelligence is not generated by a single algorithm; it is the emergent 
+                    property of multiple specialized systems competing and cooperating. Helacore 
+                    KEE™ utilizes seven distinct engines, mapped directly to human neuroanatomy.
+                </p>
+
+                <div class="bio-grid">
+                    <div class="bio-card">
+                        <h4>1. Curiosity Engine</h4>
+                        <p>Maps to the Anterior Cingulate Cortex. It does not answer questions; it identifies what is missing to answer the question perfectly.</p>
+                    </div>
+                    <div class="bio-card">
+                        <h4>2. Truth Engine</h4>
+                        <p>Maps to the Dorsolateral Prefrontal Cortex. Cross-references retrieved data to assign a probabilistic "Truth Score" (>80% = verified).</p>
+                    </div>
+                    <div class="bio-card">
+                        <h4>3. Compression Engine</h4>
+                        <p>Maps to the Temporal Lobe. Uses sequence-to-sequence models (T5) to extract "Knowledge DNA" from massive documents.</p>
+                    </div>
+                    <div class="bio-card">
+                        <h4>4. Graph Evolution</h4>
+                        <p>Maps to the Association Cortex. Uses Neo4j GDS to create transitive relationships (e.g., Solar -> Power -> Pump).</p>
+                    </div>
+                </div>
+                
+                <div class="pulse-line"></div>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <div class="code-dots"><span></span><span></span><span></span></div>
+                        <div class="code-filename">engines/graph_evolution.cypher</div>
+                    </div>
+                    <pre class="code-body"><span class="code-comment">// NEURAL PLASTICITY: Rewiring the brain dynamically</span>
+
+<span class="code-keyword">MATCH</span> (a:<span class="code-type">Equipment</span> {name: <span class="code-string">'Solar Panel'</span>})-[:<span class="code-function">PRODUCES</span>]->(b:<span class="code-type">Resource</span>)
+      -[:<span class="code-function">POWERS</span>]->(c:<span class="code-type">Equipment</span>)-[:<span class="code-function">IRRIGATES</span>]->(d:<span class="code-type">Entity</span>)
+      
+<span class="code-keyword">WITH</span> a, d, avg(b.confidence) * avg(c.confidence) <span class="code-keyword">as</span> transitiveConfidence
+
+<span class="code-comment">// Hardwire the new pathway if confidence is high</span>
+<span class="code-keyword">MERGE</span> (a)-[:<span class="code-function">SUPPORTS_GROWTH_OF</span> {type: <span class="code-string">'transitive_inference'</span>}]->(d)</pre>
+                </div>
+            </section>
+
+            <!-- CHAPTER 6: THE SLEEP CYCLE -->
+            <section class="book-page" id="ch6">
+                <span class="chapter-label">Chapter 06 — Book II: The Brain</span>
+                <h2 class="chapter-title">The Default Mode Network & Sleep</h2>
+                
+                <p class="drop-cap">
+                    Humans do their most profound learning during REM sleep. The brain disconnects 
+                    from sensory input and begins to reorganize the day's events, solidifying memories 
+                    and making abstract connections. <span class="highlight">Helacore OS sleeps.</span>
+                </p>
+
+                <p>
+                    Triggered by a Kubernetes CronJob at 2:00 AM, the <span class="highlight-purple">Reflection Engine</span> 
+                    wakes up. It queries the PostgreSQL database for all queries made that day 
+                    that resulted in low-confidence answers. It identifies clusters of missing information. 
+                    It then dispatches the <span class="highlight-purple">Autonomous Research Engine</span>—a fleet 
+                    of Puppeteer web-scraping agents that browse the internet, read agricultural 
+                    reports, and digest financial news.
+                </p>
+
+                <p>
+                    By the time the user wakes up and logs in, Helacore has evolved. It has 
+                    generated new nodes in Neo4j, created new vector embeddings in Weaviate, 
+                    and is now a slightly smarter organism than it was the day before.
+                </p>
+            </section>
+
+            <!-- CHAPTER 7: IMMUNE SYSTEM -->
+            <section class="book-page" id="ch7">
+                <span class="chapter-label">Chapter 07 — Book III: Sustenance</span>
+                <h2 class="chapter-title">The Immune Response Protocol</h2>
+                
+                <p class="drop-cap">
+                    A living system must protect itself from pathogens. In the digital realm, 
+                    pathogens are malicious payloads, unauthorized access attempts, and data corruption. 
+                    Helacore OS employs a multi-layered immune response, mirroring human biology.
+                </p>
+
+                <ul style="list-style: none; margin: 30px 0;">
+                    <li style="margin-bottom: 20px; padding-left: 20px; border-left: 3px solid var(--accent-cyan);">
+                        <strong style="color: var(--text-primary); font-family: var(--font-heading);">Skin (TLS 1.3 & WAF)</strong>
+                        <p style="margin: 5px 0 0 0; font-size: 0.9rem;">The outermost layer. Prevents basic structural anomalies and unencrypted traffic from entering the organism.</p>
+                    </li>
+                    <li style="margin-bottom: 20px; padding-left: 20px; border-left: 3px solid var(--accent-purple);">
+                        <strong style="color: var(--text-primary); font-family: var(--font-heading);">Innate Immunity (Rate Limiting)</strong>
+                        <p style="margin: 5px 0 0 0; font-size: 0.9rem;">If a specific IP is firing too many signals (DDoS), the system triggers an autonomic quarantine response, dropping the packets.</p>
+                    </li>
+                    <li style="margin-bottom: 20px; padding-left: 20px; border-left: 3px solid var(--accent-pink);">
+                        <strong style="color: var(--text-primary); font-family: var(--font-heading);">Adaptive Immunity (RBAC & Vault)</strong>
+                        <p style="margin: 5px 0 0 0; font-size: 0.9rem;">If a signal gets inside, OAuth 2.0 and Role-Based Access Control ensure it can only touch the specific organs (data) the user's DNA (token) permits.</p>
+                    </li>
+                    <li style="margin-bottom: 20px; padding-left: 20px; border-left: 3px solid var(--accent-green);">
+                        <strong style="color: var(--text-primary); font-family: var(--font-heading);">T-Cells (CI/CD Scanning)</strong>
+                        <p style="margin: 5px 0 0 0; font-size: 0.9rem;">Snyk and Trivy scan the DNA (Docker containers) for known vulnerabilities *before* the cell is allowed to divide (deploy to Kubernetes).</p>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- CHAPTER 8: CELL DIVISION (MVP) -->
+            <section class="book-page" id="ch8">
+                <span class="chapter-label">Chapter 08 — Book III: Sustenance</span>
+                <h2 class="chapter-title">Cell Division: The MVP Roadmap</h2>
+                
+                <p class="drop-cap">
+                    A fetus does not start with a fully formed prefrontal cortex. It grows 
+                    iteratively, cell by cell. Helacore OS is built in four distinct evolutionary 
+                    phases, ensuring the organism is viable at every stage of growth.
+                </p>
+
+                <div class="diagram-container">
+                    <div style="position: relative; padding-left: 30px;">
+                        <div style="position: absolute; left: 8px; top: 0; bottom: 0; width: 2px; background: var(--border-color);"></div>
+                        
+                        <div style="margin-bottom: 40px; position: relative;">
+                            <div style="position: absolute; left: -26px; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent-cyan); box-shadow: var(--glow-cyan);"></div>
+                            <h4 style="font-family: var(--font-heading); color: var(--accent-cyan);">Phase 1: The Blastocyst (Months 1-3)</h4>
+                            <p style="font-size: 0.9rem; color: var(--text-muted);">Formation of the cell wall. Next.js UI, Node.js CRUD, PostgreSQL. Basic survival mechanics, no cognitive function.</p>
+                        </div>
+
+                        <div style="margin-bottom: 40px; position: relative;">
+                            <div style="position: absolute; left: -26px; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent-purple); box-shadow: var(--glow-purple);"></div>
+                            <h4 style="font-family: var(--font-heading); color: var(--accent-purple);">Phase 2: Neurogenesis (Months 4-6)</h4>
+                            <p style="font-size: 0.9rem; color: var(--text-muted);">The hippocampus forms. Weaviate and Neo4j integrated. The system begins to form simple memories. "Ask AI" awakens.</p>
+                        </div>
+
+                        <div style="margin-bottom: 40px; position: relative;">
+                            <div style="position: absolute; left: -26px; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent-pink);"></div>
+                            <h4 style="font-family: var(--font-heading); color: var(--accent-pink);">Phase 3: Synaptogenesis (Months 7-9)</h4>
+                            <p style="font-size: 0.9rem; color: var(--text-muted);">Truth Engine online. Kafka event streaming connects all organs. System differentiates between good and bad data.</p>
+                        </div>
+
+                        <div style="position: relative;">
+                            <div style="position: absolute; left: -26px; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent-green);"></div>
+                            <h4 style="font-family: var(--font-heading); color: var(--accent-green);">Phase 4: Adulthood (Months 10+)</h4>
+                            <p style="font-size: 0.9rem; color: var(--text-muted);">Default Mode Network activates. The system sleeps, dreams, and autonomously researches. The organism is fully alive.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <p style="text-align: center; margin-top: 60px; font-family: var(--font-heading); font-size: 1.5rem; color: var(--text-muted);">
+                    — END OF BLUEPRINT —
+                </p>
+                <p style="text-align: center; font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent-cyan);">
+                    WELCOME TO THE AGE OF LIVING OPERATING SYSTEMS
+                </p>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ==========================================
+         JAVASCRIPT: ANIMATIONS & INTERACTIVITY
+         ========================================== -->
+    <script>
+        /**
+         * ========================================
+         * HELACORE OS DIGITAL BOOK ENGINE
+         * ========================================
+         */
+
+        class HelacoreBookApp {
+            constructor() {
+                // Initialize core modules
+                this.scrollSpy = new ScrollSpy();
+                this.typewriter = new TypewriterEffect();
+                this.neuralBg = new NeuralBackground('neuralBg');
+                this.neuralViz = new InteractiveNeuralViz('neuralNetViz');
+                this.mobileMenu = new MobileMenu();
+                
+                // Bind global events
+                window.addEventListener('load', () => this.init());
+                window.addEventListener('scroll', () => this.onScroll());
+            }
+
+            init() {
+                this.scrollSpy.observe();
+                this.typewriter.start();
+                this.neuralBg.init();
+                this.neuralViz.init();
+            }
+
+            onScroll() {
+                this.scrollSpy.update();
+            }
+        }
+
+        /**
+         * Handles the typewriter effect on the cover page
+         */
+        class TypewriterEffect {
+            constructor() {
+                this.element = document.getElementById('typewriter-container');
+                this.texts = [
+                    'THE LIVING OPERATING SYSTEM',
+                    'MAPPED TO HUMAN BIOLOGY',
+                    'A SELF-EVOLVING ORGANISM'
+                ];
+                this.textIndex = 0;
+                this.charIndex = 0;
+                this.isDeleting = false;
+            }
+
+            start() {
+                if (!this.element) return;
+                this.tick();
+            }
+
+            tick() {
+                const currentText = this.texts[this.textIndex];
+                
+                if (this.isDeleting) {
+                    this.charIndex--;
+                } else {
+                    this.charIndex++;
+                }
+
+                this.element.innerHTML = currentText.substring(0, this.charIndex) + '<span class="typewriter-cursor"></span>';
+
+                let speed = this.isDeleting ? 30 : 60;
+
+                if (!this.isDeleting && this.charIndex === currentText.length) {
+                    speed = 2000; // Pause at end
+                    this.isDeleting = true;
+                } else if (this.isDeleting && this.charIndex === 0) {
+                    this.isDeleting = false;
+                    this.textIndex = (this.textIndex + 1) % this.texts.length;
+                    speed = 500; // Pause before next word
+                }
+
+                setTimeout(() => this.tick(), speed);
+            }
+        }
+
+        /**
+         * Background Canvas: Floating neural network particles
+         */
+        class NeuralBackground {
+            constructor(canvasId) {
+                this.canvas = document.getElementById(canvasId);
+                this.ctx = this.canvas.getContext('2d');
+                this.particles = [];
+                this.mouse = { x: null, y: null };
+            }
+
+            init() {
+                if (!this.canvas) return;
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+                this.canvas.addEventListener('mousemove', (e) => {
+                    const rect = this.canvas.getBoundingClientRect();
+                    this.mouse.x = e.clientX - rect.left;
+                    this.mouse.y = e.clientY - rect.top;
+                });
+                this.createParticles();
+                this.animate();
+            }
+
+            resize() {
+                this.canvas.width = this.canvas.offsetWidth;
+                this.canvas.height = this.canvas.offsetHeight;
+            }
+
+            createParticles() {
+                const count = Math.floor((this.canvas.width * this.canvas.height) / 8000);
+                for (let i = 0; i < count; i++) {
+                    this.particles.push({
+                        x: Math.random() * this.canvas.width,
+                        y: Math.random() * this.canvas.height,
+                        size: Math.random() * 2 + 0.5,
+                        speedX: (Math.random() - 0.5) * 0.5,
+                        speedY: (Math.random() - 0.5) * 0.5,
+                        opacity: Math.random() * 0.5 + 0.2
+                    });
+                }
+            }
+
+            animate() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                
+                this.particles.forEach((p, i) => {
+                    // Move particle
+                    p.x += p.speedX;
+                    p.y += p.speedY;
+
+                    // Bounce off edges
+                    if (p.x < 0 || p.x > this.canvas.width) p.speedX *= -1;
+                    if (p.y < 0 || p.y > this.canvas.height) p.speedY *= -1;
+
+                    // Draw particle (Neuron)
+                    this.ctx.beginPath();
+                    this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    this.ctx.fillStyle = `rgba(0, 240, 255, ${p.opacity})`;
+                    this.ctx.fill();
+
+                    // Draw connections (Axons)
+                    for (let j = i + 1; j < this.particles.length; j++) {
+                        const p2 = this.particles[j];
+                        const dx = p.x - p2.x;
+                        const dy = p.y - p2.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+
+                        if (dist < 100) {
+                            this.ctx.beginPath();
+                            this.ctx.moveTo(p.x, p.y);
+                            this.ctx.lineTo(p2.x, p2.y);
+                            this.ctx.strokeStyle = `rgba(0, 240, 255, ${0.1 * (1 - dist / 100)})`;
+                            this.ctx.stroke();
+                        }
+                    }
+
+                    // Mouse interaction (Signal firing)
+                    if (this.mouse.x !== null) {
+                        const dx = p.x - this.mouse.x;
+                        const dy = p.y - this.mouse.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < 150) {
+                            this.ctx.beginPath();
+                            this.ctx.moveTo(p.x, p.y);
+                            this.ctx.lineTo(this.mouse.x, this.mouse.y);
+                            this.ctx.strokeStyle = `rgba(168, 85, 247, ${0.3 * (1 - dist / 150)})`;
+                            this.ctx.stroke();
+                        }
+                    }
+                });
+
+                requestAnimationFrame(() => this.animate());
+            }
+        }
+
+        /**
+         * Interactive Diagram: System Architecture Visualization
+         */
+        class InteractiveNeuralViz {
+            constructor(canvasId) {
+                this.canvas = document.getElementById(canvasId);
+                this.ctx = this.canvas.getContext('2d');
+                this.nodes = [];
+                this.signals = [];
+            }
+
+            init() {
+                if (!this.canvas) return;
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+                
+                this.canvas.addEventListener('mousemove', (e) => {
+                    const rect = this.canvas.getBoundingClientRect();
+                    const mx = e.clientX - rect.left;
+                    const my = e.clientY - rect.top;
+                    
+                    // Trigger signal on hover
+                    if (Math.random() > 0.9) {
+                        this.fireSignal(this.nodes[0], this.nodes[Math.floor(Math.random() * (this.nodes.length - 1)) + 1]);
+                    }
+                });
+
+                this.createArchitecture();
+                this.animate();
+            }
+
+            resize() {
+                this.canvas.width = this.canvas.offsetWidth;
+                this.canvas.height = this.canvas.offsetHeight;
+                this.createArchitecture(); // Recalculate positions on resize
+            }
+
+            createArchitecture() {
+                const w = this.canvas.width;
+                const h = this.canvas.height;
+                this.nodes = [
+                    { id: 'user', label: 'Senses', x: w * 0.1, y: h * 0.5, color: '#94a3b8' },
+                    { id: 'kong', label: 'Spinal Cord', x: w * 0.3, y: h * 0.5, color: '#f43f5e' },
+                    { id: 'kafka', label: 'Kafka Net', x: w * 0.5, y: h * 0.5, color: '#f59e0b' },
+                    { id: 'go', label: 'Go Services', x: w * 0.7, y: h * 0.3, color: '#10b981' },
+                    { id: 'kee', label: 'KEE Brain', x: w * 0.9, y: h * 0.5, color: '#a855f7' },
+                    { id: 'db', label: 'Memory', x: w * 0.7, y: h * 0.7, color: '#00f0ff' }
+                ];
+            }
+
+            fireSignal(from, to) {
+                this.signals.push({
+                    from: from,
+                    to: to,
+                    progress: 0,
+                    speed: 0.02 + Math.random() * 0.02
+                });
+            }
+
+            animate() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+                // Draw static connections
+                this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+                this.ctx.lineWidth = 2;
+                this.nodes.forEach(node => {
+                    if (node.id === 'user') return;
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(this.nodes[0].x, this.nodes[0].y);
+                    this.ctx.lineTo(node.x, node.y);
+                    this.ctx.stroke();
+                });
+
+                // Draw moving signals
+                this.signals = this.signals.filter(sig => {
+                    sig.progress += sig.speed;
+                    if (sig.progress >= 1) return false; // Remove completed signal
+
+                    const x = sig.from.x + (sig.to.x - sig.from.x) * sig.progress;
+                    const y = sig.from.y + (sig.to.y - sig.from.y) * sig.progress;
+
+                    // Draw signal particle
+                    this.ctx.beginPath();
+                    this.ctx.arc(x, y, 4, 0, Math.PI * 2);
+                    this.ctx.fillStyle = '#00f0ff';
+                    this.ctx.shadowBlur = 15;
+                    this.ctx.shadowColor = '#00f0ff';
+                    this.ctx.fill();
+                    this.ctx.shadowBlur = 0; // Reset
+
+                    return true;
+                });
+
+                // Auto-fire signals periodically
+                if (Math.random() > 0.98) {
+                    const randomTarget = this.nodes[Math.floor(Math.random() * (this.nodes.length - 1)) + 1];
+                    this.fireSignal(this.nodes[0], randomTarget);
+                }
+
+                // Draw nodes
+                this.nodes.forEach(node => {
+                    // Node Circle
+                    this.ctx.beginPath();
+                    this.ctx.arc(node.x, node.y, 20, 0, Math.PI * 2);
+                    this.ctx.fillStyle = 'rgba(17, 18, 26, 0.9)';
+                    this.ctx.fill();
+                    this.ctx.strokeStyle = node.color;
+                    this.ctx.lineWidth = 2;
+                    this.ctx.stroke();
+
+                    // Node Label
+                    this.ctx.fillStyle = '#fff';
+                    this.ctx.font = '10px Inter, sans-serif';
+                    this.ctx.textAlign = 'center';
+                    this.ctx.fillText(node.label, node.x, node.y + 35);
+                });
+
+                requestAnimationFrame(() => this.animate());
+            }
+        }
+
+        /**
+         * Scroll Spy: Highlights TOC based on scroll position
+         * and triggers page fade-in animations
+         */
+        class ScrollSpy {
+            constructor() {
+                this.sections = document.querySelectorAll('.book-page');
+                this.links = document.querySelectorAll('.toc-link');
+            }
+
+            observe() {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            
+                            // Update TOC
+                            const id = entry.target.getAttribute('id');
+                            this.links.forEach(link => {
+                                link.classList.remove('active');
+                                if (link.getAttribute('href') === `#${id}`) {
+                                    link.classList.add('active');
+                                }
+                            });
+                        }
+                    });
+                }, { threshold: 0.2 });
+
+                this.sections.forEach(sec => observer.observe(sec));
+            }
+
+            update() {
+                // Additional scroll logic if needed
+            }
+        }
+
+        /**
+         * Mobile Menu Controller
+         */
+        class MobileMenu {
+            constructor() {
+                this.toggle = document.getElementById('mobileToggle');
+                this.sidebar = document.getElementById('sidebar');
+                if (this.toggle) {
+                    this.toggle.addEventListener('click', () => this.toggleMenu());
+                }
+            }
+
+            toggleMenu() {
+                this.sidebar.classList.toggle('open');
+                this.toggle.innerText = this.sidebar.classList.contains('open') ? '✕' : '☰';
+            }
+        }
+
+        // Boot up the Living Book
+        const book = new HelacoreBookApp();
+
+    </script>
+</body>
+</html>
